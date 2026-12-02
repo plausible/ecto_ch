@@ -391,7 +391,7 @@ defmodule Ecto.Adapters.ClickHouse.Connection do
 
   defp join(%{joins: joins} = query, sources, params) do
     Enum.map(joins, fn
-      %JoinExpr{qual: qual, ix: ix, source: source, on: %QueryExpr{expr: on_exrp}, hints: hints} ->
+      %JoinExpr{qual: qual, ix: ix, source: source, on: %BooleanExpr{expr: on_expr}, hints: hints} ->
         {join, name} = get_source(query, sources, params, ix, source)
 
         [
@@ -400,7 +400,7 @@ defmodule Ecto.Adapters.ClickHouse.Connection do
           join,
           " AS ",
           name
-          | join_on(qual, on_exrp, hints, sources, params, query)
+          | join_on(qual, on_expr, hints, sources, params, query)
         ]
     end)
   end
