@@ -4,7 +4,8 @@ defmodule Ch.TypeTest do
   import Ecto.Query
   import Bitwise
 
-  import Ecto.Integration.TestRepo, only: [query!: 1, query!: 3, insert_all: 2, all: 1]
+  import Ecto.Integration.TestRepo,
+    only: [query!: 1, query!: 3, insert!: 1, insert_all: 2, all: 1]
 
   describe "field options" do
     defmodule Defaults do
@@ -706,6 +707,47 @@ defmodule Ch.TypeTest do
                }
              ]
     end
+  end
+
+  defmodule TemporalValues do
+    use Ecto.Schema
+
+    @primary_key false
+    schema "ch_temporal_values" do
+      field(:date, Ch, type: "Date")
+      field(:date32, Ch, type: "Date32")
+      field(:datetime, Ch, type: "DateTime")
+      field(:datetime64, Ch, type: "DateTime64(6)")
+    end
+  end
+
+  test "persists local dates and times from a non-UTC DateTime" do
+    query!("""
+    create table ch_temporal_values (
+      date Date,
+      date32 Date32,
+      datetime DateTime,
+      datetime64 DateTime64(6)
+    ) engine Memory
+    """)
+
+    on_exit(fn -> query!("drop table ch_temporal_values") end)
+
+    datetime = DateTime.from_naive!(~N[2024-02-02 01:02:03.456789], "Asia/Taipei")
+    params = %{date: datetime, date32: datetime, datetime: datetime, datetime64: datetime}
+
+    %TemporalValues{}
+    |> Ecto.Changeset.cast(params, [:date, :date32, :datetime, :datetime64])
+    |> insert!()
+
+    assert [
+             %TemporalValues{
+               date: ~D[2024-02-02],
+               date32: ~D[2024-02-02],
+               datetime: ~N[2024-02-02 01:02:03],
+               datetime64: ~N[2024-02-02 01:02:03.456789]
+             }
+           ] = all(TemporalValues)
   end
 
   describe "Enum" do

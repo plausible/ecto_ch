@@ -41,7 +41,7 @@ defmodule EctoCh.MixProject do
   defp deps do
     [
       {:ch, "~> 0.9.0"},
-      {:ecto_sql, "~> 3.14.0"},
+      {:ecto_sql, "~> 3.15.0"},
       {:benchee, "~> 1.1", only: :bench},
       {:dialyxir, "~> 1.2", only: [:dev, :test], runtime: false},
       {:ex_doc, ">= 0.0.0", only: :docs},
