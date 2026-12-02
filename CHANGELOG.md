@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Require Ecto and `ecto_sql` 3.15 and Ch `~> 0.9.4`. Casting a non-UTC `DateTime` to a ClickHouse date or timezone-less datetime now preserves local time. https://github.com/plausible/ecto_ch/pull/331
+- Require Ecto and `ecto_sql` 3.15. Casting a non-UTC `DateTime` to a ClickHouse date or timezone-less datetime now preserves local time. https://github.com/plausible/ecto_ch/pull/331
 - Fix structure dumps starting with ClickHouse 26.8, where `X-ClickHouse-Format` takes precedence over `SELECT ... FORMAT` output clauses https://github.com/plausible/ecto_ch/pull/312
 
 ## 0.11.1 (2026-08-17)

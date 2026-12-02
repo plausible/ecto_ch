@@ -734,11 +734,10 @@ defmodule Ch.TypeTest do
     on_exit(fn -> query!("drop table ch_temporal_values") end)
 
     datetime = DateTime.from_naive!(~N[2024-02-02 01:02:03.456789], "Asia/Taipei")
-    fields = TemporalValues.__schema__(:fields)
-    params = Map.new(fields, &{&1, datetime})
+    params = %{date: datetime, date32: datetime, datetime: datetime, datetime64: datetime}
 
     %TemporalValues{}
-    |> Ecto.Changeset.cast(params, fields)
+    |> Ecto.Changeset.cast(params, [:date, :date32, :datetime, :datetime64])
     |> insert!()
 
     assert [
