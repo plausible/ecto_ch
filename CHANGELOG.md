@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.2 (2026-12-02)
+
 - Require Ecto 3.15. https://github.com/plausible/ecto_ch/pull/331
 - Fix structure dumps starting with ClickHouse 26.8, where `X-ClickHouse-Format` takes precedence over `SELECT ... FORMAT` output clauses https://github.com/plausible/ecto_ch/pull/312
 
