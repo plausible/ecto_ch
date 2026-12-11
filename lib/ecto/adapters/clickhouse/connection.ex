@@ -9,31 +9,8 @@ defmodule Ecto.Adapters.ClickHouse.Connection do
 
   @parent_as __MODULE__
 
-  @repo_keys ~w(
-    adapter dump_path log log_migrations_sql log_migrator_sql log_stacktrace_mfa
-    migration_cast_version_column migration_default_prefix migration_foreign_key migration_lock
-    migration_primary_key migration_repo migration_source migration_timestamps otp_app priv repo
-    ssl stacktrace start_apps_before_migration telemetry_prefix
-  )a
-
-  # Ecto forwards Repo defaults and operation metadata alongside driver options.
-  @repo_query_keys ~w(
-    allow_stale cache_statement cast_params conflict_target ecto_query force
-    in_parallel input log_stacktrace_mfa max_rows on_conflict on_preloader_spawn
-    ownership_timeout placeholders pool_size prefix query_cache queue_interval queue_target
-    replace_changed repo returning schema_migration source stacktrace stale_error_field
-    stale_error_message take telemetry_event telemetry_options
-  )a
-
   @impl true
   def child_spec(opts) do
-    opts =
-      cond do
-        opts[:configure] -> opts
-        opts[:pool] == DBConnection.Ownership -> Keyword.drop(opts, @repo_keys)
-        true -> Keyword.drop(opts, [:label | @repo_keys])
-      end
-
     Ch.child_spec(opts)
   end
 
@@ -51,7 +28,7 @@ defmodule Ecto.Adapters.ClickHouse.Connection do
   # TODO what should be done about transactions? probably will need to build custom Repo.stream
   @impl true
   def query(conn, statement, params, opts) do
-    Ch.query(conn, statement, params, Keyword.drop(opts, @repo_query_keys))
+    Ch.query(conn, statement, params, opts)
   end
 
   @impl true
@@ -61,7 +38,7 @@ defmodule Ecto.Adapters.ClickHouse.Connection do
 
   @impl true
   def stream(conn, statement, params, opts) do
-    Ch.stream(conn, statement, params, Keyword.drop(opts, @repo_query_keys))
+    Ch.stream(conn, statement, params, opts)
   end
 
   @impl true

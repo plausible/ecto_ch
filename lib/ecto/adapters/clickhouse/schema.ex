@@ -14,7 +14,7 @@ defmodule Ecto.Adapters.ClickHouse.Schema do
         opts
       ) do
     %{source: source, prefix: prefix} = schema_meta
-    opts = Keyword.put(opts, :command, :insert)
+    opts = [{:command, :insert} | opts]
 
     %{num_rows: num_rows} =
       case rows do
@@ -40,7 +40,7 @@ defmodule Ecto.Adapters.ClickHouse.Schema do
 
     names = prepare_names(header)
     types = prepare_types(schema, header, opts)
-    opts = Keyword.merge(opts, names: names, types: types)
+    opts = [{:names, names}, {:types, types} | opts]
     rows = unzip_rows(rows, header)
     sql = [@conn.insert(prefix, source, header, []) | " FORMAT RowBinaryWithNamesAndTypes"]
 
@@ -134,7 +134,7 @@ defmodule Ecto.Adapters.ClickHouse.Schema do
 
     names = prepare_names(header)
     types = prepare_types(_schema = nil, header, types: types)
-    opts = Keyword.merge(opts, names: names, types: types)
+    opts = [{:names, names}, {:types, types} | opts]
     rows = unzip_rows(rows, header)
 
     Ecto.Adapters.SQL.query!(adapter_meta, sql, rows, opts)
@@ -147,7 +147,7 @@ defmodule Ecto.Adapters.ClickHouse.Schema do
     names = prepare_names(header)
     types = prepare_types(schema, header, opts)
     sql = [@conn.insert(prefix, source, [], []) | " FORMAT RowBinaryWithNamesAndTypes"]
-    opts = Keyword.merge(opts, command: :insert, names: names, types: types)
+    opts = [{:command, :insert}, {:names, names}, {:types, types} | opts]
 
     Ecto.Adapters.SQL.query!(adapter_meta, sql, [row], opts)
     {:ok, []}

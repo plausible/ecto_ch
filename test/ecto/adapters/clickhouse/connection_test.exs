@@ -8,45 +8,6 @@ defmodule Ecto.Adapters.ClickHouse.ConnectionTest do
   import Ecto.Query
   import Ecto.Migration, only: [table: 1, table: 2, index: 3, constraint: 3]
 
-  test "child_spec passes Repo and custom options to configure callbacks" do
-    parent = self()
-
-    for configure <- [
-          &configure_connection(&1, parent),
-          {__MODULE__, :configure_connection, [parent]}
-        ] do
-      child_spec =
-        Connection.child_spec(
-          repo: __MODULE__,
-          label: __MODULE__,
-          log: false,
-          configure_timeout: 5_000,
-          port: "8123",
-          configure: configure
-        )
-
-      conn = start_supervised!(child_spec)
-      assert %{rows: [[1]]} = Ch.query!(conn, "SELECT 1")
-      assert_receive {:configured, opts}
-      assert opts[:repo] == __MODULE__
-      assert opts[:label] == __MODULE__
-      assert opts[:log] == false
-      assert opts[:configure_timeout] == 5_000
-      assert opts[:port] == "8123"
-      assert opts[:configure] == configure
-      stop_supervised!(child_spec.id)
-    end
-  end
-
-  def configure_connection(opts, parent) do
-    send(parent, {:configured, opts})
-    {timeout, opts} = Keyword.pop!(opts, :configure_timeout)
-
-    opts
-    |> Keyword.update!(:port, &String.to_integer/1)
-    |> Keyword.put(:timeout, timeout)
-  end
-
   defmodule Comment do
     use Ecto.Schema
 

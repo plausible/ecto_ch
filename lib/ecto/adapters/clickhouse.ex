@@ -278,14 +278,13 @@ defmodule Ecto.Adapters.ClickHouse do
   def execute(adapter_meta, query_meta, {:nocache, {operation, query}}, params, opts) do
     sql = prepare_sql(operation, query, params)
 
-    command =
+    opts =
       case operation do
-        :all -> :select
-        :delete_all -> :delete
-        :alter_update_all -> :alter
+        :all -> [{:command, :select} | opts]
+        :delete_all -> [{:command, :delete} | opts]
+        :alter_update_all -> [{:command, :alter} | opts]
       end
 
-    opts = Keyword.put(opts, :command, command)
     result = Ecto.Adapters.SQL.query!(adapter_meta, sql, params, put_source(opts, query_meta))
 
     case operation do
