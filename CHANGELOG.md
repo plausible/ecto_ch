@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require Ch `~> 0.10.0` and remove `Repo.insert_stream/2` and `Repo.insert_stream/3` https://github.com/plausible/ecto_ch/pull/332
+
 ## 0.11.2 (2026-12-02)
 
 - Require Ecto 3.15. https://github.com/plausible/ecto_ch/pull/331

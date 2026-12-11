@@ -3,10 +3,6 @@ defmodule Ecto.Adapters.ClickHouse.Schema do
   @conn Ecto.Adapters.ClickHouse.Connection
   @dialyzer :no_improper_lists
 
-  # ignores passing stream into Ecto.Adapters.SQL.query!
-  @dialyzer {:no_fail_call, do_insert_stream: 7}
-  @dialyzer {:no_return, insert_stream: 4, do_insert_stream: 7}
-
   def insert_all(
         adapter_meta,
         schema_meta,
@@ -155,63 +151,6 @@ defmodule Ecto.Adapters.ClickHouse.Schema do
 
     Ecto.Adapters.SQL.query!(adapter_meta, sql, [row], opts)
     {:ok, []}
-  end
-
-  def insert_stream(repo, schema, rows, opts) when is_atom(schema) do
-    header = schema.__schema__(:fields)
-
-    do_insert_stream(
-      repo,
-      schema.__schema__(:prefix),
-      schema.__schema__(:source),
-      header,
-      extract_types(schema, header),
-      rows,
-      opts
-    )
-  end
-
-  def insert_stream(repo, table, rows, opts) when is_binary(table) do
-    types = Keyword.fetch!(opts, :types)
-    {header, types} = Enum.unzip(types)
-    do_insert_stream(repo, nil, table, header, types, rows, opts)
-  end
-
-  def insert_stream(repo, {source, schema}, rows, opts) when is_atom(schema) do
-    header = schema.__schema__(:fields)
-
-    do_insert_stream(
-      repo,
-      schema.__schema__(:prefix),
-      source,
-      header,
-      extract_types(schema, header),
-      rows,
-      opts
-    )
-  end
-
-  defp do_insert_stream(repo, prefix, source, header, types, rows, opts) do
-    chunk_every = opts[:chunk_every] || 1000
-
-    types = Ch.RowBinary.encoding_types(types)
-    names = prepare_names(header)
-    opts = [{:command, :insert}, {:encode, false} | opts]
-    sql = [@conn.insert(prefix, source, [], []) | " FORMAT RowBinaryWithNamesAndTypes"]
-
-    row_binary =
-      rows
-      |> Stream.chunk_every(chunk_every)
-      |> Stream.map(fn chunk ->
-        chunk
-        |> unzip_rows(header)
-        |> Ch.RowBinary._encode_rows(types)
-      end)
-
-    stream = Stream.concat([Ch.RowBinary.encode_names_and_types(names, types)], row_binary)
-    %{num_rows: num_rows} = Ecto.Adapters.SQL.query!(repo, sql, stream, opts)
-
-    {num_rows, nil}
   end
 
   def delete(adapter_meta, schema_meta, params, opts) do
