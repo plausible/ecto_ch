@@ -1219,6 +1219,10 @@ defmodule Ecto.Adapters.ClickHouse.Connection do
     [?(, t |> Tuple.to_list() |> Enum.map_intersperse(?,, &inline_param/1), ?)]
   end
 
+  defp inline_param(%Ch.ExternalTable{name: name}) do
+    quote_name(name)
+  end
+
   defp inline_param(%s{}) do
     raise ArgumentError, "struct #{inspect(s)} is not supported in params"
   end
@@ -1287,6 +1291,8 @@ defmodule Ecto.Adapters.ClickHouse.Connection do
       param_type(vs)
     end
   end
+
+  defp param_type(%Ch.ExternalTable{}), do: "Identifier"
 
   defp param_type(%s{}) do
     raise ArgumentError, "struct #{inspect(s)} is not supported in params"
