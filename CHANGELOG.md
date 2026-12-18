@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `Ecto.Adapters.ClickHouse.API.external_table/1` and `Ecto.Queryable` for `Ch.ExternalTable` so Ecto queries can bind ClickHouse external tables directly in query parameters.
 - Require Ch `~> 0.10.0` and remove `Repo.insert_stream/2` and `Repo.insert_stream/3` https://github.com/plausible/ecto_ch/pull/332
 
 ## 0.11.2 (2026-12-02)

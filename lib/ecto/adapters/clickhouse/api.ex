@@ -69,6 +69,13 @@ defmodule Ecto.Adapters.ClickHouse.API do
       iex> Repo.all(query)
       [{1, "ann"}, {3, "bob"}]
 
+  `Ch.ExternalTable` also implements `Ecto.Queryable`, so it can be used directly in `from`
+  and `subquery` (with an explicit `:select` clause):
+
+      iex> users = Ch.ExternalTable.new(:users, [id: "UInt64", name: "String"], [[1, "ann"], [3, "bob"]])
+      iex> from(u in users, select: {u.id, u.name}, order_by: u.id) |> Repo.all()
+      [{1, "ann"}, {3, "bob"}]
+
   """
   defmacro external_table(table) do
     quote do
@@ -81,5 +88,13 @@ defmodule Ecto.Adapters.ClickHouse.API do
 
   def __external_table__!(other) do
     raise ArgumentError, "expected a Ch.ExternalTable struct, got: #{inspect(other)}"
+  end
+end
+
+defimpl Ecto.Queryable, for: Ch.ExternalTable do
+  import Ecto.Query
+
+  def to_query(table) do
+    from(e in fragment("?", ^table))
   end
 end

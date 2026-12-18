@@ -118,5 +118,20 @@ defmodule Ecto.Adapters.ClickHouse.ExternalTableTest do
                |> with_cte("u_cte", as: ^cte_query)
              ) == [{1, "ann"}, {3, "bob"}]
     end
+
+    test "uses Ecto.Queryable in a subquery" do
+      users =
+        Ch.ExternalTable.new(:users, [id: "UInt64", name: "String"], [[1, "ann"], [3, "bob"]])
+
+      sub = from(u in users, select: u.id)
+
+      assert TestRepo.all(
+               from(n in fragment("numbers(5)"),
+                 where: n.number in subquery(sub),
+                 select: n.number,
+                 order_by: n.number
+               )
+             ) == [1, 3]
+    end
   end
 end
