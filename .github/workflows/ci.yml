@@ -41,20 +41,19 @@ jobs:
       clickhouse:
         image: clickhouse/clickhouse-server:${{ matrix.clickhouse }}
         ports:
-          - 8123:8123
+          - 127.0.0.1:8123:8123
         env:
           # https://github.com/ClickHouse/ClickHouse/issues/75494
           CLICKHOUSE_SKIP_USER_SETUP: "1"
-        options: >-
-          --health-cmd "wget --no-verbose --tries=1 --spider http://127.0.0.1:8123/ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     env:
       MIX_ENV: test
 
     steps:
+      # Recent ClickHouse images have no shell to run Docker's --health-cmd.
+      - name: Wait for ClickHouse
+        run: curl -fsS --retry 25 --retry-delay 2 --retry-all-errors --max-time 5 http://127.0.0.1:8123/ping
+
       - uses: actions/checkout@v7
 
       - id: beam
@@ -74,7 +73,7 @@ jobs:
             test-${{ steps.beam.outputs.elixir-version }}-${{ github.head_ref || github.ref }}-
             test-${{ steps.beam.outputs.elixir-version }}-refs/heads/master-
 
-      - run: mix deps.get --only $MIX_ENV
+      - run: mix deps.get --only "$MIX_ENV"
         if: ${{ !matrix.lint }}
 
       - run: mix deps.get --check-locked
