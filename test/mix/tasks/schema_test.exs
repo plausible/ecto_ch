@@ -1,6 +1,7 @@
 defmodule Mix.Tasks.Ecto.Ch.SchemaTest do
   use ExUnit.Case
   import ExUnit.CaptureIO
+  alias Ecto.Integration.TestRepo
 
   test "run/1 help" do
     help =
@@ -60,6 +61,51 @@ defmodule Mix.Tasks.Ecto.Ch.SchemaTest do
                field :updated_at, Ch, type: "DateTime"
              end
              """
+    end
+
+    @tag :json
+    test "inserts configured JSON using the generated schema" do
+      TestRepo.query!(~S"""
+      CREATE TABLE schema_task_json (
+        payload JSON(
+          max_dynamic_paths=16,
+          request Tuple(method String, status UInt16),
+          user.id UInt64,
+          SKIP REGEXP '^debug\\.(trace|")$'
+        )
+      ) ENGINE = Memory
+      """)
+
+      on_exit(fn -> TestRepo.query!("DROP TABLE schema_task_json SYNC") end)
+
+      schema =
+        capture_io(fn ->
+          Mix.Tasks.Ecto.Ch.Schema.run(["schema_task_json"])
+        end)
+
+      schema_module = __MODULE__.GeneratedJSON
+
+      Code.compile_string("""
+      defmodule #{inspect(schema_module)} do
+        use Ecto.Schema
+        #{schema}
+      end
+      """)
+
+      payload = %{
+        "action" => "signup",
+        "debug" => %{"trace" => "discard"},
+        "request" => %{"method" => "POST", "status" => 201},
+        "user" => %{"id" => 42}
+      }
+
+      TestRepo.insert!(struct!(schema_module, payload: payload))
+      assert {1, nil} = TestRepo.insert_all(schema_module, [%{payload: payload}])
+
+      stored_payload = Map.delete(payload, "debug")
+
+      assert [%{payload: ^stored_payload}, %{payload: ^stored_payload}] =
+               TestRepo.all(schema_module)
     end
 
     @tag :time

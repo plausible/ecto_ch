@@ -114,7 +114,12 @@ defmodule Mix.Tasks.Ecto.Ch.Schema do
         ~s[field #{name}, #{inspect(ecto_type)}]
 
       {ecto_type, clickhouse_type} ->
-        ~s[field #{name}, #{inspect(ecto_type)}, type: "#{clickhouse_type}"]
+        type_literal =
+          clickhouse_type
+          |> IO.iodata_to_binary()
+          |> inspect(printable_limit: :infinity)
+
+        ~s[field #{name}, #{inspect(ecto_type)}, type: #{type_literal}]
     end
   end
 
